@@ -1,0 +1,176 @@
+const express = require('express')
+const router = express.Router()
+const db = require('../services/database')
+
+// get full org structure as nested tree
+router.get('/', (req, res) => {
+    try {
+        const departments = db.prepare(`
+            SELECT * FROM departments ORDER BY entity, parent_id, name
+        `).all()
+        
+        const employees = db.prepare(`
+            SELECT * FROM employees ORDER BY name
+        `).all()
+
+        // build nested structure
+        const entities = buildOrgTree(departments, employees)
+        res.json({ entities })
+    } catch (err) {
+        console.error('Error fetching org structure:', err)
+        res.status(500).json({ error: 'Failed to fetch organization structure' })
+    }
+})
+
+// search employees and departments
+router.get('/search', (req, res) => {
+    const { q, entity, location } = req.query
+    
+    if (!q || q.trim().length < 2) {
+        return res.status(400).json({ error: 'Search query must be at least 2 characters' })
+    }
+
+    try {
+        const searchTerm = `%${q.trim().toLowerCase()}%`
+        
+        let employeeQuery = `
+            SELECT e.*, d.name as department_name, d.entity 
+            FROM employees e
+            JOIN departments d ON e.department_id = d.id
+            WHERE (
+                LOWER(e.name) LIKE ? OR 
+                LOWER(e.role) LIKE ? OR 
+                LOWER(e.expertise) LIKE ?
+            )
+        `
+        const params = [searchTerm, searchTerm, searchTerm]
+
+        if (entity) {
+            employeeQuery += ` AND d.entity = ?`
+            params.push(entity)
+        }
+        if (location) {
+            employeeQuery += ` AND e.location = ?`
+            params.push(location)
+        }
+
+        employeeQuery += ` ORDER BY e.name LIMIT 20`
+        
+        const employees = db.prepare(employeeQuery).all(...params)
+
+        // also search departments
+        let deptQuery = `
+            SELECT * FROM departments 
+            WHERE LOWER(name) LIKE ? OR LOWER(description) LIKE ?
+        `
+        const deptParams = [searchTerm, searchTerm]
+        
+        if (entity) {
+            deptQuery += ` AND entity = ?`
+            deptParams.push(entity)
+        }
+        
+        const departments = db.prepare(deptQuery).all(...deptParams)
+
+        res.json({ employees, departments })
+    } catch (err) {
+        console.error('Search error:', err)
+        res.status(500).json({ error: 'Search failed' })
+    }
+})
+
+// get specific department with its employees
+router.get('/department/:id', (req, res) => {
+    const { id } = req.params
+
+    try {
+        const department = db.prepare(`
+            SELECT * FROM departments WHERE id = ?
+        `).get(id)
+
+        if (!department) {
+            return res.status(404).json({ error: 'Department not found' })
+        }
+
+        const employees = db.prepare(`
+            SELECT * FROM employees WHERE department_id = ? ORDER BY name
+        `).all(id)
+
+        const subdepartments = db.prepare(`
+            SELECT * FROM departments WHERE parent_id = ? ORDER BY name
+        `).all(id)
+
+        res.json({ department, employees, subdepartments })
+    } catch (err) {
+        console.error('Error fetching department:', err)
+        res.status(500).json({ error: 'Failed to fetch department' })
+    }
+})
+
+// get single employee details
+router.get('/employee/:id', (req, res) => {
+    const { id } = req.params
+
+    try {
+        const employee = db.prepare(`
+            SELECT e.*, d.name as department_name, d.entity
+            FROM employees e
+            JOIN departments d ON e.department_id = d.id
+            WHERE e.id = ?
+        `).get(id)
+
+        if (!employee) {
+            return res.status(404).json({ error: 'Employee not found' })
+        }
+
+        res.json(employee)
+    } catch (err) {
+        console.error('Error fetching employee:', err)
+        res.status(500).json({ error: 'Failed to fetch employee' })
+    }
+})
+
+// helper to build nested org tree from flat data
+function buildOrgTree(departments, employees) {
+    const entityMap = {}
+    
+    // group departments by entity
+    departments.forEach(dept => {
+        if (!entityMap[dept.entity]) {
+            entityMap[dept.entity] = {
+                id: dept.entity,
+                name: dept.entity === 'clg' ? 'Focus Ireland CLG' : 'Focus Housing Association CLG',
+                description: dept.entity === 'clg' 
+                    ? 'Support services, research, and advocacy'
+                    : 'Property management and tenancy support',
+                departments: []
+            }
+        }
+    })
+
+    // build department hierarchy
+    const deptById = {}
+    departments.forEach(d => {
+        deptById[d.id] = { 
+            ...d, 
+            subdepartments: [],
+            employees: employees.filter(e => e.department_id === d.id)
+        }
+    })
+
+    // nest subdepartments
+    departments.forEach(d => {
+        if (d.parent_id) {
+            if (deptById[d.parent_id]) {
+                deptById[d.parent_id].subdepartments.push(deptById[d.id])
+            }
+        } else {
+            // top-level department
+            entityMap[d.entity].departments.push(deptById[d.id])
+        }
+    })
+
+    return Object.values(entityMap)
+}
+
+module.exports = router

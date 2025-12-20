@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "title": "Emergency Accommodation Protocol",
+    "category": "protocols",
+    "content": "When a family is refused emergency accommodation, staff must follow these steps: 1) Document the refusal details including time, location, and reason given by the accommodation provider. 2) Contact the Dublin Regional Homeless Executive (DRHE) duty manager immediately at the designated number. 3) If outside office hours (after 5pm or weekends), use the emergency out-of-hours service. 4) Ensure the family has access to emergency supplies (food vouchers, blankets) if they will be rough sleeping. 5) Log all interactions in the case management system within 24 hours. 6) Follow up with the family within 48 hours to reassess their situation.",
+    "summary": "Steps to follow when emergency accommodation is refused",
+    "last_updated": "2024-09-15",
+    "version": "2.1"
+  },
+  {
+    "id": 2,
+    "title": "Client Confidentiality Policy",
+    "category": "guidelines",
+    "content": "All client information must be treated as strictly confidential in accordance with GDPR and organizational policy. Staff may only share client details in the following circumstances: 1) With other Focus Ireland staff directly involved in the client's case and who need the information to provide services. 2) With external agencies (HSE, Tusla, local authorities) only with explicit written client consent, except where there is a safeguarding concern. 3) With statutory authorities when legally required (court orders, Garda requests with proper authorization). 4) In anonymized form for research or reporting purposes. Breaches of confidentiality may result in disciplinary action up to and including dismissal. If in doubt about sharing information, consult your line manager first.",
+    "summary": "Rules governing client data protection and information sharing",
+    "last_updated": "2024-06-01",
+    "version": "3.0"
+  },
+  {
+    "id": 3,
+    "title": "Volunteer Safeguarding Guidelines",
+    "category": "guidelines",
+    "content": "All volunteers working with Focus Ireland must adhere to these safeguarding requirements: 1) Complete Garda vetting before any client contact - no exceptions. 2) Attend mandatory safeguarding training within first month of volunteering. 3) Never be alone with vulnerable clients, especially children or young people. 4) All interactions with clients must be logged in the volunteer activity sheet. 5) Report any safeguarding concerns immediately to your volunteer coordinator or any staff member, regardless of how minor they may seem. 6) Do not share personal contact details with clients. 7) Maintain professional boundaries at all times. Concerns can also be reported anonymously through the staff feedback system.",
+    "summary": "Safety requirements and protocols for volunteers",
+    "last_updated": "2024-08-20",
+    "version": "1.5"
+  },
+  {
+    "id": 4,
+    "title": "Mental Health Crisis Response",
+    "category": "protocols",
+    "content": "When a client presents in mental health crisis: 1) Ensure immediate safety - move to a quiet, private space if possible. 2) Stay calm and use a reassuring tone. Do not leave the person alone if there is risk of self-harm. 3) Listen without judgment and acknowledge their distress. 4) Ask directly if they are thinking of harming themselves - this does not increase risk. 5) Contact the mental health crisis team on the emergency number displayed in all offices. 6) If there is immediate danger, call emergency services (999/112). 7) Document the incident in the case file and notify your line manager within 2 hours. 8) Offer to follow up with the client within 24 hours. 9) Access peer support or supervision if you need to debrief after the incident.",
+    "summary": "Responding to clients experiencing mental health emergencies",
+    "last_updated": "2024-10-01",
+    "version": "2.0"
+  },
+  {
+    "id": 5,
+    "title": "Expenses and Mileage Claims",
+    "category": "procedures",
+    "content": "Staff may claim reimbursement for work-related expenses: 1) Mileage is reimbursed at €0.59 per kilometer for the first 1,500km annually, then €0.38 per km thereafter. 2) Submit claims monthly via the HR portal by the 5th of the following month. 3) All claims must include receipts for expenses over €10. 4) Pre-approval is required for expenses over €50 - email your line manager before incurring the cost. 5) Public transport should be used where practical and economical. 6) Accommodation claims for overnight stays require prior approval from your department head. 7) Claims submitted more than 3 months after the expense was incurred may not be reimbursed.",
+    "summary": "How to claim reimbursement for work-related travel and expenses",
+    "last_updated": "2024-01-15",
+    "version": "4.2"
+  }
+]

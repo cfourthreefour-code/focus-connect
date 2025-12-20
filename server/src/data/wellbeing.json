@@ -1,0 +1,87 @@
+{
+  "categories": [
+    {
+      "id": "eap",
+      "title": "Employee Assistance Program",
+      "description": "Free, confidential counseling and support for all staff",
+      "icon": "phone",
+      "resources": [
+        {
+          "title": "EAP Helpline",
+          "description": "24/7 confidential support line",
+          "contact": "1800 123 456",
+          "type": "phone"
+        },
+        {
+          "title": "Online Counseling",
+          "description": "Book video sessions with qualified counselors",
+          "url": "https://eap-provider.example.com",
+          "type": "link"
+        }
+      ]
+    },
+    {
+      "id": "crisis",
+      "title": "Crisis Support",
+      "description": "Immediate help for urgent situations",
+      "icon": "alert",
+      "resources": [
+        {
+          "title": "Samaritans Ireland",
+          "description": "24-hour emotional support",
+          "contact": "116 123",
+          "type": "phone"
+        },
+        {
+          "title": "Text Support",
+          "description": "Text HELP to 51444",
+          "contact": "51444",
+          "type": "sms"
+        }
+      ]
+    },
+    {
+      "id": "selfcare",
+      "title": "Self-Care Resources",
+      "description": "Tools and techniques for daily wellbeing",
+      "icon": "heart",
+      "resources": [
+        {
+          "title": "Mindfulness Exercises",
+          "description": "5-minute guided exercises for stressful moments",
+          "type": "internal",
+          "path": "/wellbeing/mindfulness"
+        },
+        {
+          "title": "Burnout Prevention Guide",
+          "description": "Recognize signs and take action early",
+          "type": "document",
+          "path": "/documents/burnout-guide.pdf"
+        }
+      ]
+    },
+    {
+      "id": "peer",
+      "title": "Peer Support",
+      "description": "Connect with trained peer supporters",
+      "icon": "users",
+      "resources": [
+        {
+          "title": "Peer Support Network",
+          "description": "Talk to a trained colleague who understands",
+          "type": "internal",
+          "path": "/wellbeing/peer-support"
+        }
+      ]
+    }
+  ],
+  "dailyTips": [
+    "Take a 5-minute break between difficult client interactions. Your wellbeing matters.",
+    "Remember: you can't pour from an empty cup. Self-care isn't selfish.",
+    "Connect with a colleague today. Shared experiences build resilience.",
+    "Step outside for fresh air if you can. Even 2 minutes helps reset.",
+    "It's okay to set boundaries. You don't have to solve everything today.",
+    "Celebrate small wins. Progress matters, even when it feels slow.",
+    "Use the EAP - it's free, confidential, and there for you."
+  ]
+}
