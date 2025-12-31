@@ -21,11 +21,8 @@ const error = ref('')
 const emit = defineEmits(['success'])
 
 const isValid = computed(() => {
-  return category.value &&
-    subject.value.length >= 5 &&
-    message.value.length >= 20
+  return category.value && subject.value.length >= 5 && message.value.length >= 20
 })
-
 const subjectCount = computed(() => subject.value.length)
 const messageCount = computed(() => message.value.length)
 

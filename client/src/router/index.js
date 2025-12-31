@@ -1,6 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-
-// import views
 import DashboardView from '../views/DashboardView.vue'
 
 const routes = [
@@ -40,12 +38,7 @@ const routes = [
     component: () => import('../views/OrgMapView.vue'),
     meta: { title: 'Organisation Map' }
   },
-  {
-    path: '/:pathMatch(.*)*',
-    name: 'not-found',
-    component: () => import('../views/NotFoundView.vue'),
-    meta: { title: 'Page Not Found' }
-  }
+  { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('../views/NotFoundView.vue'), meta: { title: 'Page Not Found' } }
 ]
 
 const router = createRouter({
@@ -57,7 +50,7 @@ const router = createRouter({
   }
 })
 
-// update page title on navigation
+// page title
 router.beforeEach((to, from, next) => {
   const baseTitle = 'Focus Connect'
   document.title = to.meta.title ? `${to.meta.title} | ${baseTitle}` : baseTitle

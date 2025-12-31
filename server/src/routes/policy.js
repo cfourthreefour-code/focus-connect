@@ -3,10 +3,7 @@ const router = express.Router();
 const { askPolicyQuestion } = require('../services/openai');
 const db = require('../services/database');
 
-/**
- * POST /api/policy/ask
- * Ask a question about policies
- */
+// ask a policy question
 router.post('/ask', async (req, res) => {
   const { question } = req.body;
 
@@ -20,17 +17,14 @@ router.post('/ask', async (req, res) => {
   try {
     const result = await askPolicyQuestion(question.trim());
 
-    // Log the query for analytics
+    // log for analytics
     const stmt = db.prepare(`
       INSERT INTO policy_queries (question, answer, response_time_ms)
       VALUES (?, ?, ?)
     `);
     stmt.run(question, result.answer, result.processingTime);
 
-    res.json({
-      success: true,
-      ...result
-    });
+    res.json({ success: true, ...result });
 
   } catch (error) {
     console.error('Policy search error:', error);
@@ -41,21 +35,14 @@ router.post('/ask', async (req, res) => {
   }
 });
 
-/**
- * GET /api/policy/documents
- * Get all policy documents
- */
+
+// list all policy docs
 router.get('/documents', (req, res) => {
   try {
     const stmt = db.prepare('SELECT * FROM policies ORDER BY title');
     const policies = stmt.all();
 
-    res.json({
-      success: true,
-      count: policies.length,
-      data: policies
-    });
-
+    res.json({ success: true, count: policies.length, data: policies });
   } catch (error) {
     console.error('Error fetching policies:', error);
     res.status(500).json({

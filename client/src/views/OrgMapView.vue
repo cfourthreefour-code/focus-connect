@@ -12,11 +12,7 @@ const searchResults = ref(null)
 const isLoading = ref(true)
 const isSearching = ref(false)
 const error = ref('')
-
-const activeFilters = ref({
-    entity: '',
-    location: ''
-})
+const activeFilters = ref({ entity: '', location: '' })
 
 onMounted(async () => {
     await loadOrgData()
@@ -61,12 +57,10 @@ function selectEmployee(employee) {
     selectedEmployee.value = employee
     selectedDepartment.value = null
 }
-
 function selectDepartment(dept) {
     selectedDepartment.value = dept
     selectedEmployee.value = null
 }
-
 function clearSelection() {
     selectedEmployee.value = null
     selectedDepartment.value = null

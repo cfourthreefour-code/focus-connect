@@ -2,13 +2,11 @@ const express = require('express')
 const router = express.Router()
 const db = require('../services/database')
 
-// get full org structure as nested tree
 router.get('/', (req, res) => {
     try {
         const departments = db.prepare(`
             SELECT * FROM departments ORDER BY entity, parent_id, name
         `).all()
-        
         const employees = db.prepare(`
             SELECT * FROM employees ORDER BY name
         `).all()
@@ -22,7 +20,6 @@ router.get('/', (req, res) => {
     }
 })
 
-// search employees and departments
 router.get('/search', (req, res) => {
     const { q, entity, location } = req.query
     
@@ -53,7 +50,6 @@ router.get('/search', (req, res) => {
             employeeQuery += ` AND e.location = ?`
             params.push(location)
         }
-
         employeeQuery += ` ORDER BY e.name LIMIT 20`
         
         const employees = db.prepare(employeeQuery).all(...params)
@@ -69,7 +65,7 @@ router.get('/search', (req, res) => {
             deptQuery += ` AND entity = ?`
             deptParams.push(entity)
         }
-        
+
         const departments = db.prepare(deptQuery).all(...deptParams)
 
         res.json({ employees, departments })
@@ -79,7 +75,6 @@ router.get('/search', (req, res) => {
     }
 })
 
-// get specific department with its employees
 router.get('/department/:id', (req, res) => {
     const { id } = req.params
 
@@ -95,7 +90,6 @@ router.get('/department/:id', (req, res) => {
         const employees = db.prepare(`
             SELECT * FROM employees WHERE department_id = ? ORDER BY name
         `).all(id)
-
         const subdepartments = db.prepare(`
             SELECT * FROM departments WHERE parent_id = ? ORDER BY name
         `).all(id)
@@ -107,7 +101,6 @@ router.get('/department/:id', (req, res) => {
     }
 })
 
-// get single employee details
 router.get('/employee/:id', (req, res) => {
     const { id } = req.params
 
@@ -122,7 +115,6 @@ router.get('/employee/:id', (req, res) => {
         if (!employee) {
             return res.status(404).json({ error: 'Employee not found' })
         }
-
         res.json(employee)
     } catch (err) {
         console.error('Error fetching employee:', err)
@@ -130,11 +122,11 @@ router.get('/employee/:id', (req, res) => {
     }
 })
 
-// helper to build nested org tree from flat data
+
+// turns flat db rows into nested tree structure
 function buildOrgTree(departments, employees) {
     const entityMap = {}
-    
-    // group departments by entity
+
     departments.forEach(dept => {
         if (!entityMap[dept.entity]) {
             entityMap[dept.entity] = {
@@ -148,7 +140,6 @@ function buildOrgTree(departments, employees) {
         }
     })
 
-    // build department hierarchy
     const deptById = {}
     departments.forEach(d => {
         deptById[d.id] = { 
@@ -158,14 +149,13 @@ function buildOrgTree(departments, employees) {
         }
     })
 
-    // nest subdepartments
+
     departments.forEach(d => {
         if (d.parent_id) {
             if (deptById[d.parent_id]) {
                 deptById[d.parent_id].subdepartments.push(deptById[d.id])
             }
         } else {
-            // top-level department
             entityMap[d.entity].departments.push(deptById[d.id])
         }
     })

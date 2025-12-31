@@ -1,115 +1,129 @@
 const fs = require('fs');
 const path = require('path');
+const OpenAI = require('openai');
 
-// Load policies from JSON file
+// Load policy documents for context
 const policiesPath = path.join(__dirname, '..', 'data', 'policies.json');
 const policies = JSON.parse(fs.readFileSync(policiesPath, 'utf8'));
 
+// Initialise OpenAI client (will be null if API key is missing)
+let openai = null;
+
+// Debug: Log API key status at startup
+const apiKey = process.env.OPENAI_API_KEY;
+if (apiKey) {
+  const maskedKey = apiKey.substring(0, 7) + '...' + apiKey.substring(apiKey.length - 4);
+  console.log(`[OpenAI] API key loaded: ${maskedKey} (length: ${apiKey.length})`);
+  openai = new OpenAI({
+    apiKey: apiKey
+  });
+  console.log('[OpenAI] Client initialized successfully');
+} else {
+  console.warn('[OpenAI] WARNING: OPENAI_API_KEY not found in environment variables');
+  console.warn('[OpenAI] Make sure .env file exists in server/ directory with OPENAI_API_KEY=sk-...');
+}
+
 /**
- * Mock AI Policy Search
- * Returns pre-written answers based on keyword matching
- * Can be replaced with real OpenAI integration later
+ * Build context string from policy documents
+ * @returns {string} Formatted policy context for the AI
+ */
+function buildPolicyContext() {
+  return policies.map(policy => {
+    return `## ${policy.title} (v${policy.version}, updated ${policy.last_updated})
+Category: ${policy.category}
+${policy.content}`;
+  }).join('\n\n');
+}
+
+/**
+ * Extract which policies were referenced in the answer
+ * @param {string} answer - The AI-generated answer
+ * @returns {string[]} Array of policy titles that were likely used
+ */
+function extractSources(answer) {
+  const sources = [];
+  
+  for (const policy of policies) {
+    // Check if the policy title or key terms appear in the answer
+    if (answer.toLowerCase().includes(policy.title.toLowerCase())) {
+      sources.push(policy.title);
+    }
+  }
+  
+  return sources;
+}
+
+/**
+ * Ask a policy-related question using OpenAI GPT-3.5-turbo
+ * @param {string} question - The user's question
+ * @returns {Promise<{answer: string, sources: string[], processingTime: number}>}
  */
 async function askPolicyQuestion(question) {
   const startTime = Date.now();
-  
-  // Simulate AI processing delay (300-800ms)
-  await new Promise(resolve => setTimeout(resolve, 300 + Math.random() * 500));
-  
-  const lowerQuestion = question.toLowerCase();
-  let answer = '';
-  let sources = [];
 
-  // Match questions to relevant policies
-  if (lowerQuestion.includes('emergency') || lowerQuestion.includes('accommodation') || lowerQuestion.includes('refused')) {
-    answer = `When a family is refused emergency accommodation, you should follow these steps:
-
-1. Document the refusal details including time, location, and reason given
-2. Contact the Dublin Regional Homeless Executive (DRHE) duty manager immediately
-3. If outside office hours (after 5pm or weekends), use the emergency out-of-hours service
-4. Ensure the family has access to emergency supplies (food vouchers, blankets) if needed
-5. Log all interactions in the case management system within 24 hours
-6. Follow up with the family within 48 hours
-
-This information comes from our Emergency Accommodation Protocol (v2.1, updated September 2024).`;
-    sources = ['Emergency Accommodation Protocol'];
-  }
-  else if (lowerQuestion.includes('confidential') || lowerQuestion.includes('share') || lowerQuestion.includes('client information') || lowerQuestion.includes('gdpr')) {
-    answer = `Client information must be treated as strictly confidential under GDPR. You may only share client details in these circumstances:
-
-1. With Focus Ireland staff directly involved in the client's case
-2. With external agencies (HSE, Tusla, local authorities) only with explicit written client consent
-3. With statutory authorities when legally required (court orders, authorized Garda requests)
-4. In anonymized form for research or reporting
-
-Breaches may result in disciplinary action. When in doubt, consult your line manager first.
-
-This is covered in our Client Confidentiality Policy (v3.0, updated June 2024).`;
-    sources = ['Client Confidentiality Policy'];
-  }
-  else if (lowerQuestion.includes('volunteer') || lowerQuestion.includes('safeguarding') || lowerQuestion.includes('garda')) {
-    answer = `All volunteers must adhere to these safeguarding requirements:
-
-1. Complete Garda vetting before any client contact - no exceptions
-2. Attend mandatory safeguarding training within the first month
-3. Never be alone with vulnerable clients, especially children
-4. Log all client interactions in the volunteer activity sheet
-5. Report any concerns immediately to your coordinator
-6. Do not share personal contact details with clients
-7. Maintain professional boundaries at all times
-
-Concerns can also be reported anonymously through the staff feedback system.
-
-See our Volunteer Safeguarding Guidelines (v1.5, updated August 2024).`;
-    sources = ['Volunteer Safeguarding Guidelines'];
-  }
-  else if (lowerQuestion.includes('mental health') || lowerQuestion.includes('crisis') || lowerQuestion.includes('self-harm') || lowerQuestion.includes('suicide')) {
-    answer = `When a client presents in mental health crisis:
-
-1. Ensure immediate safety - move to a quiet, private space if possible
-2. Stay calm and use a reassuring tone. Don't leave them alone if there's risk of self-harm
-3. Listen without judgment and acknowledge their distress
-4. Ask directly if they're thinking of harming themselves - this does not increase risk
-5. Contact the mental health crisis team on the emergency number in your office
-6. If there's immediate danger, call 999/112
-7. Document the incident and notify your line manager within 2 hours
-8. Access peer support or supervision if you need to debrief
-
-This is from our Mental Health Crisis Response protocol (v2.0, updated October 2024).`;
-    sources = ['Mental Health Crisis Response'];
-  }
-  else if (lowerQuestion.includes('expense') || lowerQuestion.includes('mileage') || lowerQuestion.includes('claim') || lowerQuestion.includes('travel')) {
-    answer = `For expenses and mileage claims:
-
-1. Mileage: €0.59/km for first 1,500km annually, then €0.38/km thereafter
-2. Submit claims monthly via HR portal by the 5th of the following month
-3. Include receipts for expenses over €10
-4. Get pre-approval for expenses over €50
-5. Use public transport where practical
-6. Overnight accommodation requires department head approval
-7. Claims over 3 months old may not be reimbursed
-
-See our Expenses and Mileage Claims policy (v4.2, updated January 2024).`;
-    sources = ['Expenses and Mileage Claims'];
-  }
-  else {
-    answer = `I couldn't find specific guidance on this in our policies. Here are some suggestions:
-
-1. Check the full policy library on the HR portal
-2. Contact your line manager or supervisor
-3. For urgent matters, contact the relevant department directly
-
-You can also try rephrasing your question with specific keywords like "emergency accommodation", "confidentiality", "safeguarding", "mental health crisis", or "expenses".`;
-    sources = [];
+  // Check for missing API key
+  if (!openai) {
+    throw new Error('OpenAI API key not configured. Please set OPENAI_API_KEY environment variable.');
   }
 
-  const processingTime = Date.now() - startTime;
+  const policyContext = buildPolicyContext();
 
-  return {
-    answer,
-    sources,
-    processingTime
-  };
+  const systemPrompt = `You are a helpful assistant for Focus Ireland staff. Your role is to answer questions about organisational policies and procedures.
+
+Use ONLY the following policy documents to answer questions. If the answer isn't covered in these policies, say so clearly and suggest the user contact their line manager or HR.
+
+Be concise but thorough. Use numbered lists for step-by-step guidance. Always mention which policy document your answer comes from.
+
+POLICY DOCUMENTS:
+${policyContext}`;
+
+  try {
+    const completion = await openai.chat.completions.create({
+      model: 'gpt-3.5-turbo',
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: question }
+      ],
+      temperature: 0.3,
+      max_tokens: 1000
+    });
+
+    const answer = completion.choices[0]?.message?.content || 'Unable to generate a response.';
+    const sources = extractSources(answer);
+    const processingTime = Date.now() - startTime;
+
+    return { answer, sources, processingTime };
+
+  } catch (error) {
+    // Log full error details for debugging
+    console.error('[OpenAI] API call failed:', {
+      message: error.message,
+      status: error.status,
+      code: error.code,
+      type: error.type,
+      cause: error.cause?.message || error.cause
+    });
+
+    // Handle specific OpenAI errors
+    if (error.status === 401) {
+      throw new Error('Invalid OpenAI API key. Please check your OPENAI_API_KEY.');
+    }
+    if (error.status === 429) {
+      throw new Error('OpenAI rate limit exceeded. Please try again in a moment.');
+    }
+    if (error.status === 500 || error.status === 503) {
+      throw new Error('OpenAI service is temporarily unavailable. Please try again later.');
+    }
+    
+    // Handle connection/network errors
+    if (error.code === 'ECONNREFUSED' || error.code === 'ENOTFOUND' || 
+        error.message?.includes('fetch') || error.message?.includes('Connection')) {
+      throw new Error(`Network error connecting to OpenAI. Check your internet connection. Details: ${error.message}`);
+    }
+    
+    // Re-throw with a clearer message for other errors
+    throw new Error(`Failed to get AI response: ${error.message}`);
+  }
 }
 
 module.exports = { askPolicyQuestion };

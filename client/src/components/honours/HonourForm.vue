@@ -4,7 +4,6 @@ import { createHonour } from '@/services/api'
 
 const emit = defineEmits(['refresh'])
 
-// form state
 const receiverName = ref('')
 const valueTag = ref('')
 const message = ref('')
@@ -14,7 +13,6 @@ const isSubmitting = ref(false)
 const successMsg = ref('')
 const errorMsg = ref('')
 
-// Focus Ireland values
 const valueOptions = [
   { value: 'dignity', label: 'Dignity' },
   { value: 'quality', label: 'Quality' },
@@ -23,12 +21,11 @@ const valueOptions = [
 ]
 
 async function handleSubmit() {
-  // check required fields
   if (!receiverName.value || !valueTag.value || !message.value) {
     errorMsg.value = 'Please fill in all required fields'
     return
   }
-  
+
   isSubmitting.value = true
   errorMsg.value = ''
   successMsg.value = ''
@@ -42,20 +39,14 @@ async function handleSubmit() {
     })
     
     successMsg.value = 'Recognition sent!'
-    
-    // clear form
     receiverName.value = ''
     valueTag.value = ''
     message.value = ''
     senderName.value = ''
     isAnonymous.value = false
     
-    // tell parent to refresh list
     emit('refresh')
-    
-    // hide success message after 3 sec
     setTimeout(() => { successMsg.value = '' }, 3000)
-    
   } catch (err) {
     console.error('submit error:', err)
     errorMsg.value = err.message || 'Failed to send recognition'
@@ -82,7 +73,7 @@ async function handleSubmit() {
                disabled:bg-gray-100 disabled:text-text-tertiary"
       />
     </div>
-    
+
     <!-- anonymous option -->
     <div class="flex items-center">
       <input
@@ -109,7 +100,7 @@ async function handleSubmit() {
                focus:ring-2 focus:ring-fiori-blue focus:border-fiori-blue"
       />
     </div>
-    
+
     <!-- value selection -->
     <div>
       <label class="block text-sm font-medium text-text-primary mb-1">
@@ -140,7 +131,7 @@ async function handleSubmit() {
                focus:ring-2 focus:ring-fiori-blue focus:border-fiori-blue"
       ></textarea>
     </div>
-    
+
     <!-- error -->
     <div v-if="errorMsg" class="p-3 bg-error-light text-error text-sm rounded-md">
       {{ errorMsg }}

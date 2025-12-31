@@ -1,19 +1,15 @@
 const Database = require('better-sqlite3');
 const path = require('path');
 
-// initialise database - file will be created in server root
 const dbPath = path.join(__dirname, '..', '..', 'database.sqlite');
 const db = new Database(dbPath);
 
-// enable WAL mode for better performance
+// WAL mode = better concurrency
 db.pragma('journal_mode = WAL');
 
+
 function initializeTables() {
-
-// --- 1. Create the wellbeing tables, something I forgot to do, 
-// and kept getting an error
-// it took me a while to understand debug and understand what the issue is
-
+  // wellbeing tables - forgot these initially and spent ages debugging
   db.exec(`
     CREATE TABLE IF NOT EXISTS wellbeing_resources (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -34,10 +30,8 @@ function initializeTables() {
       is_active INTEGER DEFAULT 1
     );
   `);
-  // --------------------=---
 
-
-  // feature 1: news feed
+  // news
   db.exec(`
     CREATE TABLE IF NOT EXISTS news (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -53,8 +47,7 @@ function initializeTables() {
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )
   `);
-
-  // feature 2: frontline voice (feedback)
+  // feedback
   db.exec(`
     CREATE TABLE IF NOT EXISTS feedback (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -68,7 +61,7 @@ function initializeTables() {
     )
   `);
 
-  // feature 3: knowledge hub (policies)
+  // policies
   db.exec(`
     CREATE TABLE IF NOT EXISTS policies (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -92,7 +85,7 @@ function initializeTables() {
     )
   `);
 
-  // feature 4: values in action (honours)
+  // honours
   db.exec(`
     CREATE TABLE IF NOT EXISTS honours (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -102,10 +95,9 @@ function initializeTables() {
       message TEXT NOT NULL,
       date TEXT DEFAULT CURRENT_TIMESTAMP
     )
-
-
   `);
-// seed wellbeing resources if empty
+
+  // seed wellbeing if empty
   const wellbeingCount = db.prepare('SELECT COUNT(*) as count FROM wellbeing_resources').get();
   if (wellbeingCount.count === 0) {
     const seedResource = db.prepare(`
@@ -113,34 +105,26 @@ function initializeTables() {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     
-    // mental health resources
     seedResource.run('mental', 'Mental Health', 'Support for your mental wellbeing', 'brain',
       'Employee Assistance Programme', 'Free confidential counselling for all staff', '1800 555 123', null, 'phone');
-    
 
     seedResource.run('mental', 'Mental Health', 'Support for your mental wellbeing', 'brain',
       'Headspace App', 'Free premium access for Focus Ireland staff', null, 'https://headspace.com', 'link');
     
-    // physical health
     seedResource.run('physical', 'Physical Health', 'Look after your body', 'heart',
       'Cycle to Work Scheme', 'Save up to 52% on a new bike', null, 'https://bikescheme.ie', 'link');
-    
     seedResource.run('physical', 'Physical Health', 'Look after your body', 'heart',
       'Gym Membership Discount', '20% off at selected gyms nationwide', null, null, 'info');
     
-    // work-life balance
     seedResource.run('worklife', 'Work-Life Balance', 'Flexible options for staff', 'clock',
       'Flexible Working Policy', 'Options for remote and hybrid working', null, null, 'document');
-    
     seedResource.run('worklife', 'Work-Life Balance', 'Flexible options for staff', 'clock',
       'Annual Leave Calculator', 'Check your leave balance', null, 'https://hr.focusireland.ie/leave', 'link');
   }
 
-  // seed wellbeing tips if empty
   const tipsCount = db.prepare('SELECT COUNT(*) as count FROM wellbeing_tips').get();
   if (tipsCount.count === 0) {
     const seedTip = db.prepare('INSERT INTO wellbeing_tips (tip) VALUES (?)');
-    
     seedTip.run('Take a 5-minute break every hour. Your mind will thank you.');
     seedTip.run('Stay hydrated - keep a water bottle at your desk.');
     seedTip.run('A short walk outside can boost your mood and creativity.');
@@ -149,9 +133,7 @@ function initializeTables() {
     seedTip.run('Talk to a colleague today. Connection matters.');
   }
 
-
-
-  // seed sample honours if empty
+  // sample honours
   const honoursCount = db.prepare('SELECT COUNT(*) as count FROM honours').get();
   if (honoursCount.count === 0) {
     const seedHonour = db.prepare(`
@@ -163,22 +145,16 @@ function initializeTables() {
       'Oisín showed incredible patience with a distressed family yesterday.', 
       '2025-12-14 09:30:00');
 
-
-
     seedHonour.run('Ciarán Ó Súilleabháin', 'Cork Outreach Team', 'empowerment', 
       'The team\'s new peer support programme is helping people build real skills.', 
       '2025-12-13 14:15:00');
-    
 
     seedHonour.run('A colleague', 'Niamh Ní Chonaill', 'quality', 
       'Niamh redesigned the intake forms and it\'s made such a difference!', 
       '2025-12-12 11:00:00');
   }
 
-
-
-
-  // feature 5: wellbeing center
+  // wellbeing (duplicate table creation is fine, sqlite handles IF NOT EXISTS)
   db.exec(`
     CREATE TABLE IF NOT EXISTS wellbeing_resources (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -205,7 +181,7 @@ function initializeTables() {
     )
   `);
 
-  // feature 6: organisation map
+  // org map
   db.exec(`
     CREATE TABLE IF NOT EXISTS departments (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -216,7 +192,6 @@ function initializeTables() {
       FOREIGN KEY (parent_id) REFERENCES departments(id)
     )
   `);
-
   db.exec(`
     CREATE TABLE IF NOT EXISTS employees (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -232,10 +207,9 @@ function initializeTables() {
     )
   `);
 
-  console.log('✅ All database tables initialized successfully');
+  console.log('✅ All database tables initialised');
 }
 
-// initialise tables on module load
 initializeTables();
 
 module.exports = db;

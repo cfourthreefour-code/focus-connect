@@ -12,7 +12,6 @@ const searchQuery = ref('')
 const selectedEntity = ref('')
 const selectedLocation = ref('')
 
-// debounce search
 let searchTimeout = null
 watch(searchQuery, (val) => {
     clearTimeout(searchTimeout)
@@ -26,7 +25,6 @@ watch([selectedEntity, selectedLocation], () => {
         entity: selectedEntity.value,
         location: selectedLocation.value
     })
-    // re-trigger search with new filters if there's a query
     if (searchQuery.value) {
         emit('search', searchQuery.value)
     }
@@ -44,12 +42,8 @@ const hasActiveFilters = () => {
 }
 
 const locationLabels = {
-    dublin: 'Dublin',
-    cork: 'Cork',
-    limerick: 'Limerick',
-    galway: 'Galway',
-    waterford: 'Waterford',
-    sligo: 'Sligo'
+    dublin: 'Dublin', cork: 'Cork', limerick: 'Limerick',
+    galway: 'Galway', waterford: 'Waterford', sligo: 'Sligo'
 }
 </script>
 
@@ -90,7 +84,6 @@ const locationLabels = {
           <option value="housing">Focus Housing</option>
         </select>
       </div>
-
       <!-- Location Filter -->
       <div class="sm:w-40">
         <select

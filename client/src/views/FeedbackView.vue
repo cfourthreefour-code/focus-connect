@@ -7,7 +7,6 @@ const isSubmitted = ref(false)
 function handleSuccess() {
   isSubmitted.value = true
 }
-
 function handleNewFeedback() {
   isSubmitted.value = false
 }
@@ -37,9 +36,8 @@ function handleNewFeedback() {
         Your feedback has been submitted successfully. We appreciate you taking the time to share your thoughts.
       </p>
       <p class="mt-4 text-sm text-text-tertiary">
-        All feedback is reviewed by leadership and helps improve our organization.
+        All feedback is reviewed by leadership and helps improve our organisation.
       </p>
-
       <button
         @click="handleNewFeedback"
         class="mt-6 px-4 py-2 bg-fiori-blue text-white font-medium rounded-md

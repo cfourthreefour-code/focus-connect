@@ -17,10 +17,7 @@ async function sendMessage(text = null) {
   inputText.value = ''
 
   // Add user message
-  messages.value.push({
-    role: 'user',
-    content: question
-  })
+  messages.value.push({ role: 'user', content: question })
 
   // Scroll to bottom
   await nextTick()
@@ -28,7 +25,6 @@ async function sendMessage(text = null) {
 
   // Send to API
   isLoading.value = true
-
   try {
     const response = await askPolicyQuestion(question)
     

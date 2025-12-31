@@ -1,18 +1,18 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { getDailyTip } from '@/services/api'
 
 const tip = ref('')
 const loading = ref(true)
 
-async function getTip() {
+async function fetchTip() {
   try {
-const res = await fetch(`${import.meta.env.VITE_API_URL}/wellbeing/tip`)  
-  const data = await res.json()
+    const data = await getDailyTip()
     if (data.success) {
       tip.value = data.tip
     }
   } catch (err) {
-    console.error('oops, failed to get tip')
+    console.error('failed to get tip:', err)
     tip.value = 'Take a deep breath. You are doing great.'
   } finally {
     loading.value = false
@@ -20,7 +20,7 @@ const res = await fetch(`${import.meta.env.VITE_API_URL}/wellbeing/tip`)
 }
 
 onMounted(() => {
-  getTip()
+  fetchTip()
 })
 </script>
 
@@ -29,7 +29,7 @@ onMounted(() => {
     <h3 class="text-teal-800 font-semibold mb-2 uppercase tracking-wide text-sm">
       ✨ Daily Wellbeing Tip
     </h3>
-    
+
     <div v-if="loading" class="animate-pulse h-6 bg-teal-100 w-1/2 mx-auto rounded"></div>
     
     <p v-else class="text-xl text-teal-900 font-medium italic">

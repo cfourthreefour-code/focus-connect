@@ -40,7 +40,7 @@ const props = defineProps({
               📞 {{ item.contact }}
             </span>
           </div>
-          
+
           <p class="text-sm text-slate-500 leading-snug">
             {{ item.description }}
           </p>

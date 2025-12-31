@@ -4,7 +4,6 @@ import { computed } from 'vue'
 const props = defineProps({
     employee: { type: Object, required: true }
 })
-
 const emit = defineEmits(['close'])
 
 const expertiseTags = computed(() => {
@@ -14,22 +13,16 @@ const expertiseTags = computed(() => {
 
 const locationLabel = computed(() => {
     const locations = {
-        dublin: 'Dublin',
-        cork: 'Cork',
-        limerick: 'Limerick',
-        galway: 'Galway',
-        waterford: 'Waterford',
-        sligo: 'Sligo'
+        dublin: 'Dublin', cork: 'Cork', limerick: 'Limerick',
+        galway: 'Galway', waterford: 'Waterford', sligo: 'Sligo'
     }
     return locations[props.employee.location] || props.employee.location
 })
-
 const entityLabel = computed(() => {
     return props.employee.entity === 'clg' 
         ? 'Focus Ireland CLG' 
         : 'Focus Housing Association'
 })
-
 const initials = computed(() => {
     const parts = props.employee.name.split(' ')
     if (parts.length >= 2) {
@@ -114,7 +107,6 @@ const initials = computed(() => {
           {{ employee.email }}
         </a>
       </div>
-
       <!-- Phone -->
       <div v-if="employee.phone" class="flex items-center gap-3 text-sm">
         <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

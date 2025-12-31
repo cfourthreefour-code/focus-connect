@@ -9,6 +9,7 @@ import { RouterLink } from 'vue-router'
     <p class="mt-2 text-text-secondary">
       The page you're looking for doesn't exist or has been moved.
     </p>
+
     <RouterLink 
       to="/" 
       class="mt-6 inline-block px-4 py-2 bg-fiori-blue text-white font-medium rounded-md hover:bg-fiori-blue-dark transition-colors"

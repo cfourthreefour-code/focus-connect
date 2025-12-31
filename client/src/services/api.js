@@ -1,44 +1,27 @@
 /*
- * I spent hours debugging Feature 6 (Org Map)
- * ========
- * PROBLEM 1: I encountered the "401 Error"
- * ----------------
- * After implementing the backend/frontend, I hit a persistent "HTTP 401 Unauthorised" 
- * error from the GitHub Codespaces proxy.
- * * What I identified: The server was healthy (logs showed "Connected"), and `curl localhost:5173` 
- * inside the terminal returned 200 OK. the issue was the external proxy tunnel getting "stuck."
- * ------
- * - It took many failed attempts toggling port visibility (public/private), clearing cookies, and even 
- * a full restart of the Codespace environment which still did not resolve the 401
- * - Solution: I bypassed the broken tunnel by forcing Vite to serve on a completely 
- * new port using the flag: `npm run dev -- --port 5174`
- * ----------
- * * PROBLEM 2: Blank white screen when I reload the page (Syntax)
- * ----------
- * Once the connection was fixed, the page loaded as a blank white screen
- * What caused it: A "Duplicate Declaration" error in this file (`api.js`). 
- * After a break I took from coding and continuing working on the project
- * I lost my place navigating. As a result I accidentally put the `getOrgStructure` 
- * and `searchOrgStructure` functions twice. 
- * This caused a fatal JavaScript error that prevented the  Vue app from mounting to the DOM.
- * Solution: Removed the duplicate function definitions to resolve the crash.
- * * Current Status: App is stable and running on Port 5174.
- * =======================
+ * debugging notes for feature 6 (org map) - this took ages to figure out
+ * 
+ * problem 1: kept getting 401 from codespaces proxy even though server was fine
+ * - curl localhost:5173 worked, so it was the tunnel not the server
+ * - tried toggling port visibility, clearing cookies, restarting codespace - nothing worked
+ * - fix: ran vite on a different port (npm run dev -- --port 5174)
+ * 
+ * problem 2: blank white screen after fixing the 401
+ * - turns out i'd accidentally duplicated getOrgStructure and searchOrgStructure 
+ *   when i came back from a break and lost my place
+ * - duplicate declarations killed the whole vue app
+ * - fix: removed the duplicates
  */
-
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
 
-// generic fetch wrapper with error handling
+// wrapper for all API calls
 async function fetchApi(endpoint, options = {}) {
     const url = `${API_BASE}${endpoint}`
 
     try {
         const response = await fetch(url, {
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            },
+            headers: { 'Content-Type': 'application/json', ...options.headers },
             ...options
         })
 
@@ -48,7 +31,6 @@ async function fetchApi(endpoint, options = {}) {
             const errorMessage = data.error || data.message || `API error: ${response.status}`
             throw new Error(errorMessage)
         }
-
         return data
 
     } catch (error) {
@@ -59,10 +41,7 @@ async function fetchApi(endpoint, options = {}) {
     }
 }
 
-// ============================================
-// News endpoints (Feature 1: Dashboard)
-// ============================================
-
+// news
 export function getNews(filters = {}) {
     const params = new URLSearchParams()
     if (filters.category) params.append('category', filters.category)
@@ -72,15 +51,11 @@ export function getNews(filters = {}) {
     const query = params.toString()
     return fetchApi(`/news${query ? `?${query}` : ''}`)
 }
-
 export function getNewsById(id) {
     return fetchApi(`/news/${id}`)
 }
 
-// ============================================
-// Feedback endpoints (Feature 2: Frontline Voice)
-// ============================================
-
+// feedback
 export function submitFeedback(data) {
     return fetchApi('/feedback', {
         method: 'POST',
@@ -88,25 +63,18 @@ export function submitFeedback(data) {
     })
 }
 
-// ============================================
-// Policy / AI endpoints (Feature 3: Knowledge Hub)
-// ============================================
-
+// policy / AI chat
 export function askPolicyQuestion(question) {
     return fetchApi('/policy/ask', {
         method: 'POST',
         body: JSON.stringify({ question })
     })
 }
-
 export function getPolicyDocuments() {
     return fetchApi('/policy/documents')
 }
 
-// ============================================
-// Recognition endpoints (Feature 4: Values in Action)
-// ============================================
-
+// recognitions (old version, kept for compatibility)
 export function getRecognitions(filters = {}) {
     const params = new URLSearchParams()
     if (filters.value) params.append('value', filters.value)
@@ -115,7 +83,6 @@ export function getRecognitions(filters = {}) {
     const query = params.toString()
     return fetchApi(`/recognitions${query ? `?${query}` : ''}`)
 }
-
 export function submitRecognition(data) {
     return fetchApi('/recognitions', {
         method: 'POST',
@@ -123,14 +90,10 @@ export function submitRecognition(data) {
     })
 }
 
-// ============================================
-// Honours endpoints (Feature 4 alt)
-// ============================================
-
+// honours (renamed from recognitions)
 export function getHonours() {
     return fetchApi('/honours')
 }
-
 export function createHonour(data) {
     return fetchApi('/honours', {
         method: 'POST',
@@ -138,22 +101,16 @@ export function createHonour(data) {
     })
 }
 
-// ============================================
-// Wellbeing endpoints (Feature 5: Wellbeing Center)
-// ============================================
 
+// wellbeing
 export function getWellbeingResources() {
     return fetchApi('/wellbeing/resources')
 }
-
 export function getDailyTip() {
     return fetchApi('/wellbeing/tip')
 }
 
-// ============================================
-// Org Structure endpoints (Feature 6: Org Map)
-// ============================================
-
+// org structure
 export function getOrgStructure() {
     return fetchApi('/org-structure')
 }
@@ -169,14 +126,9 @@ export function searchOrgStructure(query, filters = {}) {
 export function getDepartment(id) {
     return fetchApi(`/org-structure/department/${id}`)
 }
-
 export function getEmployee(id) {
     return fetchApi(`/org-structure/employee/${id}`)
 }
-
-// ============================================
-// Health check
-// ============================================
 
 export function checkHealth() {
     return fetchApi('/health')

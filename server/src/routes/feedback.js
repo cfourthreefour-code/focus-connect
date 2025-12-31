@@ -2,28 +2,18 @@ const express = require('express');
 const router = express.Router();
 const db = require('../services/database');
 
-/**
- * POST /api/feedback
- * Submit new feedback (anonymous or identified)
- * 
- * Body: {
- *   category: string (required),
- *   subject: string (required, 5-100 chars),
- *   message: string (required, 20-2000 chars),
- *   isAnonymous: boolean (required)
- * }
- */
+
+// submit feedback - anonymous flag nulls the user id
 router.post('/', (req, res) => {
   const { category, subject, message, isAnonymous } = req.body;
 
-  // Validation
+  // validation
   if (!category || !subject || !message) {
     return res.status(400).json({
       success: false,
       error: 'Category, subject, and message are required'
     });
   }
-
   if (subject.length < 5 || subject.length > 100) {
     return res.status(400).json({
       success: false,
@@ -39,11 +29,7 @@ router.post('/', (req, res) => {
   }
 
   try {
-    
-    // CLEAN CORE PRINCIPLE: Privacy by Architecture
-    // if anonymous, we deliberately DO NOT store any user ID
-    // the architecture guarantees privacy, not just policy
-    // 
+    // if anonymous, no identifier stored at all - privacy by design
     const submittedBy = isAnonymous ? null : 'Staff Member';
 
     const stmt = db.prepare(`
@@ -64,7 +50,6 @@ router.post('/', (req, res) => {
       id: result.lastInsertRowid,
       message: 'Thank you for your feedback'
     });
-
   } catch (error) {
     console.error('Database error:', error);
     res.status(500).json({
@@ -74,10 +59,7 @@ router.post('/', (req, res) => {
   }
 });
 
-/**
- * GET /api/feedback
- * Retrieve all feedback (for admin view - optional feature)
- */
+// get all feedback (for admin)
 router.get('/', (req, res) => {
   try {
     const stmt = db.prepare(`
@@ -86,12 +68,7 @@ router.get('/', (req, res) => {
     `);
     const feedback = stmt.all();
 
-    res.json({
-      success: true,
-      count: feedback.length,
-      data: feedback
-    });
-
+    res.json({ success: true, count: feedback.length, data: feedback });
   } catch (error) {
     console.error('Error fetching feedback:', error);
     res.status(500).json({

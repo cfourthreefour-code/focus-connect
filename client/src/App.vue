@@ -4,7 +4,6 @@ import { computed } from 'vue'
 
 const route = useRoute()
 
-// Navigation items for the sidebar/mobile menu
 const navItems = [
   { path: '/', name: 'Dashboard', icon: 'home' },
   { path: '/feedback', name: 'Frontline Voice', icon: 'message' },
@@ -14,7 +13,6 @@ const navItems = [
   { path: '/org-map', name: 'Org Map', icon: 'users' }
 ]
 
-// Check if a nav item is active
 function isActive(path) {
   return route.path === path
 }
@@ -30,7 +28,7 @@ function isActive(path) {
           </div>
           <span class="text-lg font-semibold">Focus Connect</span>
         </RouterLink>
-        
+
         <nav class="hidden lg:flex items-center space-x-1">
           <RouterLink
             v-for="item in navItems"
@@ -90,7 +88,7 @@ function isActive(path) {
           {{ item.name }}
         </RouterLink>
       </nav>
-      
+
       <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-border-light">
         <p class="text-xs text-text-tertiary text-center">
           Focus Connect v1.0

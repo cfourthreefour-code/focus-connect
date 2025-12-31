@@ -2,16 +2,10 @@
 import { computed } from 'vue'
 
 const props = defineProps({
-  news: {
-    type: Object,
-    required: true
-  }
+  news: { type: Object, required: true }
 })
 
-/**
- * Category styling configuration
- * Maps category names to Tailwind classes
- */
+// category badge colours
 const categoryStyles = {
   general: 'bg-gray-100 text-gray-800',
   announcements: 'bg-fiori-blue-light text-fiori-blue-dark',
@@ -20,16 +14,9 @@ const categoryStyles = {
   volunteer: 'bg-value-dignity/10 text-value-dignity'
 }
 
-/**
- * Get the appropriate CSS classes for the category badge
- */
 const categoryClass = computed(() => {
   return categoryStyles[props.news.category] || categoryStyles.general
 })
-
-/**
- * Format the category name for display
- */
 const categoryLabel = computed(() => {
   const labels = {
     general: 'General',
@@ -41,10 +28,7 @@ const categoryLabel = computed(() => {
   return labels[props.news.category] || props.news.category
 })
 
-/**
- * Format date for display
- * Shows relative time for recent items, full date for older items
- */
+// relative time for recent, full date for older
 function formatDate(dateString) {
   const date = new Date(dateString)
   const now = new Date()
@@ -79,7 +63,7 @@ function formatDate(dateString) {
         class="w-full h-full object-cover"
       />
     </div>
-    
+
     <div class="p-4">
       <!-- Header: Category badge and pinned indicator -->
       <div class="flex items-center justify-between gap-2">
@@ -110,7 +94,7 @@ function formatDate(dateString) {
       <h3 class="mt-2 text-lg font-semibold text-text-primary line-clamp-2">
         {{ news.title }}
       </h3>
-      
+
       <!-- Summary -->
       <p class="mt-1 text-text-secondary text-sm line-clamp-2">
         {{ news.summary || news.content }}

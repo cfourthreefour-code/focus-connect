@@ -8,11 +8,10 @@ const honours = ref([])
 const isLoading = ref(true)
 const error = ref('')
 
-// fetch honours from api
 async function fetchHonours() {
   isLoading.value = true
   error.value = ''
-  
+
   try {
     const response = await getHonours()
     honours.value = response.data
@@ -24,7 +23,6 @@ async function fetchHonours() {
   }
 }
 
-// refresh after form submission
 function handleRefresh() {
   fetchHonours()
 }
@@ -43,7 +41,7 @@ onMounted(() => {
         Recognise colleagues who embody Focus Ireland's values
       </p>
     </div>
-    
+
     <!-- two column layout -->
     <div class="grid gap-6 lg:grid-cols-3">
       <!-- left column: form -->
@@ -61,7 +59,7 @@ onMounted(() => {
         <h2 class="text-lg font-semibold text-text-primary mb-4">
           Recent Recognitions
         </h2>
-        
+
         <!-- loading -->
         <div v-if="isLoading" class="text-center py-8">
           <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-fiori-blue mx-auto"></div>
@@ -78,7 +76,7 @@ onMounted(() => {
         <div v-else-if="honours.length === 0" class="text-center py-8 bg-white rounded-lg border border-border-light">
           <p class="text-text-secondary">No recognitions yet. Be the first!</p>
         </div>
-        
+
         <!-- honours list -->
         <div v-else class="space-y-4">
           <HonourCard 

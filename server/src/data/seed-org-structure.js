@@ -1,7 +1,4 @@
-// add this to your existing seed-data.js or run separately
-
 function seedOrgStructure(db) {
-    // create tables if they don't exist
     db.exec(`
         CREATE TABLE IF NOT EXISTS departments (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -26,10 +23,8 @@ function seedOrgStructure(db) {
         );
     `)
 
-    // clear existing data
     db.exec(`DELETE FROM employees; DELETE FROM departments;`)
 
-    // insert departments
     const insertDept = db.prepare(`
         INSERT INTO departments (id, name, entity, parent_id, description) 
         VALUES (?, ?, ?, ?, ?)
@@ -59,53 +54,51 @@ function seedOrgStructure(db) {
 
     departments.forEach(d => insertDept.run(...d))
 
-    // insert employees
     const insertEmp = db.prepare(`
         INSERT INTO employees (name, role, department_id, email, phone, location, expertise, avatar_url)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `)
 
     const employees = [
-        // Leadership
         ['Pat Dennigan', 'CEO', 4, 'pat.dennigan@focusireland.ie', '01 881 5900', 'dublin', 'strategic leadership, nonprofit management', null],
         
-        // Client Services
+        // client services
         ['Aoife Murphy', 'Director of Services', 1, 'aoife.murphy@focusireland.ie', '01 881 5901', 'dublin', 'service delivery, case management, crisis intervention', null],
         ['Ciaran Walsh', 'Dublin Services Manager', 5, 'ciaran.walsh@focusireland.ie', '01 881 5910', 'dublin', 'emergency accommodation, family support', null],
         ['Sinead Byrne', 'Regional Services Manager', 6, 'sinead.byrne@focusireland.ie', '021 234 5678', 'cork', 'regional coordination, partnership building', null],
         ['Declan O\'Brien', 'Youth Services Coordinator', 7, 'declan.obrien@focusireland.ie', '01 881 5915', 'dublin', 'youth homelessness, education support', null],
         
-        // Dublin Services team
+        // dublin team
         ['Sarah Kelly', 'Senior Case Worker', 5, 'sarah.kelly@focusireland.ie', '01 881 5911', 'dublin', 'family support, housing applications', null],
         ['Michael Ryan', 'Outreach Worker', 5, 'michael.ryan@focusireland.ie', '01 881 5912', 'dublin', 'rough sleeping, street outreach', null],
         ['Emma Fitzgerald', 'Family Support Worker', 5, 'emma.fitzgerald@focusireland.ie', '01 881 5913', 'dublin', 'parenting support, child welfare', null],
         
-        // Regional Services team
+        // regional
         ['John McCarthy', 'Cork Office Lead', 6, 'john.mccarthy@focusireland.ie', '021 234 5679', 'cork', 'local authority liaison, HAP applications', null],
         ['Lisa O\'Sullivan', 'Limerick Office Lead', 6, 'lisa.osullivan@focusireland.ie', '061 456 7890', 'limerick', 'midwest services, emergency response', null],
         ['Mark Nolan', 'Case Worker', 6, 'mark.nolan@focusireland.ie', '021 234 5680', 'cork', 'tenancy sustainment, budgeting support', null],
         
-        // Youth Services team
+        // youth
         ['Karen Doyle', 'Youth Worker', 7, 'karen.doyle@focusireland.ie', '01 881 5916', 'dublin', 'under-25s, education pathways', null],
         ['James Connolly', 'Youth Outreach Worker', 7, 'james.connolly@focusireland.ie', '01 881 5917', 'dublin', 'couch surfing, hidden homelessness', null],
         
-        // Research & Advocacy
+        // research
         ['Dr. Niamh Brennan', 'Director of Research & Advocacy', 2, 'niamh.brennan@focusireland.ie', '01 881 5920', 'dublin', 'housing policy, research methodology', null],
         ['Sean O\'Malley', 'Senior Researcher', 8, 'sean.omalley@focusireland.ie', '01 881 5921', 'dublin', 'data analysis, homelessness statistics', null],
         ['Claire Higgins', 'Policy Officer', 9, 'claire.higgins@focusireland.ie', '01 881 5922', 'dublin', 'government relations, legislative analysis', null],
         ['Roisin Duffy', 'Campaigns Manager', 9, 'roisin.duffy@focusireland.ie', '01 881 5923', 'dublin', 'public advocacy, media relations', null],
         
-        // Fundraising & Communications
+        // fundraising
         ['Brendan Quinn', 'Head of Fundraising', 3, 'brendan.quinn@focusireland.ie', '01 881 5930', 'dublin', 'donor relations, corporate partnerships', null],
         ['Aisling Murray', 'Digital Marketing Manager', 3, 'aisling.murray@focusireland.ie', '01 881 5931', 'dublin', 'social media, email campaigns', null],
         ['Conor Daly', 'Events Coordinator', 3, 'conor.daly@focusireland.ie', '01 881 5932', 'dublin', 'fundraising events, volunteer coordination', null],
         
-        // Corporate Services
+        // corporate
         ['Helen Burke', 'HR Manager', 4, 'helen.burke@focusireland.ie', '01 881 5940', 'dublin', 'recruitment, employee wellbeing, training', null],
         ['Tom Gallagher', 'Finance Manager', 4, 'tom.gallagher@focusireland.ie', '01 881 5941', 'dublin', 'budgeting, grant management, compliance', null],
         ['Brian Murphy', 'IT Administrator', 4, 'brian.murphy@focusireland.ie', '01 881 5942', 'dublin', 'systems support, data security', null],
         
-        // Focus Housing Association
+        // housing association
         ['Orla Keane', 'Director of Housing', 10, 'orla.keane@focushousing.ie', '01 881 5950', 'dublin', 'housing management, AHB compliance', null],
         ['David Lynch', 'Property Manager', 10, 'david.lynch@focushousing.ie', '01 881 5951', 'dublin', 'maintenance, building inspections', null],
         ['Catherine Reilly', 'Housing Officer', 10, 'catherine.reilly@focushousing.ie', '01 881 5952', 'dublin', 'allocations, rent management', null],

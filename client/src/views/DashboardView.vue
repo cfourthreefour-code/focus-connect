@@ -3,18 +3,12 @@ import { ref, onMounted } from 'vue'
 import { getNews } from '@/services/api'
 import NewsCard from '@/components/dashboard/NewsCard.vue'
 
-// ============================================
-// State
-// ============================================
 const newsItems = ref([])
 const isLoading = ref(true)
 const error = ref('')
-
-// Filter state
 const selectedCategory = ref('all')
 const selectedLocation = ref('all')
 
-// Filter options
 const categories = [
   { value: 'all', label: 'All Categories' },
   { value: 'announcements', label: 'Announcements' },
@@ -23,7 +17,6 @@ const categories = [
   { value: 'volunteer', label: 'Volunteer News' },
   { value: 'general', label: 'General' }
 ]
-
 const locations = [
   { value: 'all', label: 'All Locations' },
   { value: 'dublin', label: 'Dublin' },
@@ -32,31 +25,21 @@ const locations = [
   { value: 'galway', label: 'Galway' }
 ]
 
-// ============================================
-// Methods
-// ============================================
-
-/**
- * Fetch news items from API with current filters
- */
 async function fetchNews() {
   isLoading.value = true
   error.value = ''
   
   try {
     const filters = {}
-    
     if (selectedCategory.value !== 'all') {
       filters.category = selectedCategory.value
     }
-    
     if (selectedLocation.value !== 'all') {
       filters.location = selectedLocation.value
     }
     
     const response = await getNews(filters)
     newsItems.value = response.data
-    
   } catch (err) {
     console.error('Failed to fetch news:', err)
     error.value = err.message || 'Failed to load news. Please try again.'
@@ -65,16 +48,10 @@ async function fetchNews() {
   }
 }
 
-/**
- * Handle filter change
- */
 function handleFilterChange() {
   fetchNews()
 }
 
-// ============================================
-// Lifecycle
-// ============================================
 onMounted(() => {
   fetchNews()
 })
@@ -107,7 +84,7 @@ onMounted(() => {
           </option>
         </select>
       </div>
-      
+
       <!-- Location Filter -->
       <div class="flex-1 sm:max-w-xs">
         <label for="location-filter" class="sr-only">Filter by location</label>
@@ -186,17 +163,14 @@ onMounted(() => {
     </div>
     
     <!-- News Grid -->
-    <div 
-      v-else 
-      class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-    >
+    <div v-else class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       <NewsCard 
         v-for="item in newsItems" 
         :key="item.id" 
         :news="item"
       />
     </div>
-    
+
     <!-- Results Count -->
     <div v-if="!isLoading && newsItems.length > 0" class="mt-6 text-sm text-text-tertiary">
       Showing {{ newsItems.length }} news item{{ newsItems.length === 1 ? '' : 's' }}

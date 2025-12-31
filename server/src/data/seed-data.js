@@ -2,10 +2,7 @@ const db = require('../services/database');
 const fs = require('fs');
 const path = require('path');
 
-/**
- * Seed the database with initial data
- * Checks for existing data to avoid duplicates
- */
+// seeds the db with test data, skips if already seeded
 function seedDatabase() {
   console.log('🌱 Starting database seeding...\n');
 
@@ -20,9 +17,6 @@ function seedDatabase() {
   console.log('\n✅ Database seeding complete!');
 }
 
-// ============================================
-// Policies (Feature 3)
-// ============================================
 function seedPolicies() {
   const count = db.prepare('SELECT COUNT(*) as count FROM policies').get();
   
@@ -89,9 +83,6 @@ function seedPolicies() {
   console.log(`📋 Seeded ${policies.length} policies`);
 }
 
-// ============================================
-// News Items (Feature 1)
-// ============================================
 function seedNews() {
   const count = db.prepare('SELECT COUNT(*) as count FROM news').get();
   
@@ -154,9 +145,6 @@ function seedNews() {
   console.log(`📰 Seeded ${newsItems.length} news items`);
 }
 
-// ============================================
-// Recognitions (Feature 4)
-// ============================================
 function seedRecognitions() {
   const count = db.prepare('SELECT COUNT(*) as count FROM recognitions').get();
   
@@ -211,9 +199,6 @@ function seedRecognitions() {
   console.log(`🌟 Seeded ${recognitions.length} recognitions`);
 }
 
-// ============================================
-// Wellbeing Tips (Feature 5)
-// ============================================
 function seedWellbeingTips() {
   const count = db.prepare('SELECT COUNT(*) as count FROM wellbeing_tips').get();
   
@@ -244,9 +229,6 @@ function seedWellbeingTips() {
   console.log(`💚 Seeded ${tips.length} wellbeing tips`);
 }
 
-// ============================================
-// Wellbeing Resources (Feature 5)
-// ============================================
 function seedWellbeingResources() {
   const count = db.prepare('SELECT COUNT(*) as count FROM wellbeing_resources').get();
   
@@ -359,9 +341,7 @@ function seedWellbeingResources() {
   console.log(`💚 Seeded ${resources.length} wellbeing resources`);
 }
 
-// ============================================
-// Create policies.json for AI Feature
-// ============================================
+// export policies to json for the AI feature
 function createPoliciesJsonFile() {
   const filePath = path.join(__dirname, 'policies.json');
   
@@ -386,9 +366,6 @@ function createPoliciesJsonFile() {
   console.log('📄 Created policies.json for AI feature');
 }
 
-// ============================================
-// Create wellbeing.json for API
-// ============================================
 function createWellbeingJsonFile() {
   const filePath = path.join(__dirname, 'wellbeing.json');
   
@@ -489,7 +466,7 @@ function createWellbeingJsonFile() {
   console.log('📄 Created wellbeing.json for Wellbeing API');
 }
 
-// Run seeding if this file is executed directly
+// run directly with: node seed-data.js
 if (require.main === module) {
   seedDatabase();
 }

@@ -2,23 +2,15 @@
 import { ref, onMounted } from 'vue'
 import DailyTip from '../components/wellbeing/DailyTip.vue'
 import ResourceCard from '../components/wellbeing/ResourceCard.vue'
+import { getWellbeingResources } from '@/services/api'
 
 const categories = ref([])
 const loading = ref(true)
 const error = ref(false)
 
-// fetch all resources grouped by category
 async function fetchResources() {
   try {
-
-
-    /**
-    Here I spent some trying to discover and fix a bug
-    which was that I was adding /api again, for the 2nd time
-     */  
-
-const res = await fetch(`${import.meta.env.VITE_API_URL}/wellbeing`)
-    const data = await res.json()
+    const data = await getWellbeingResources()
     
     if (data.success) {
       categories.value = data.categories

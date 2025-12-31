@@ -8,8 +8,6 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['select-employee', 'select-department'])
-
-// track which nodes are expanded
 const expandedNodes = ref(new Set(['clg', 'housing']))
 
 function toggleNode(nodeId) {
@@ -29,7 +27,6 @@ function getEntityColor(entityId) {
         ? 'border-emerald-400 bg-emerald-50' 
         : 'border-blue-400 bg-blue-50'
 }
-
 function getEntityAccent(entityId) {
     return entityId === 'clg' ? 'bg-emerald-500' : 'bg-blue-500'
 }
@@ -196,7 +193,7 @@ function getEntityAccent(entityId) {
 
     <!-- Empty State -->
     <div v-if="!entities?.length" class="text-center py-12">
-      <p class="text-gray-500">No organization data available.</p>
+      <p class="text-gray-500">No organisation data available.</p>
     </div>
   </div>
 </template>

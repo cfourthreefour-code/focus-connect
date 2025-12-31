@@ -1,9 +1,6 @@
 <script setup>
 defineProps({
-  message: {
-    type: Object,
-    required: true
-  }
+  message: { type: Object, required: true }
 })
 </script>
 
@@ -20,7 +17,7 @@ defineProps({
     >
       <!-- Message content -->
       <p class="whitespace-pre-wrap">{{ message.content }}</p>
-      
+
       <!-- Sources (for assistant messages) -->
       <div v-if="message.sources && message.sources.length > 0" class="mt-2 pt-2 border-t border-gray-200">
         <p class="text-xs text-text-tertiary">
